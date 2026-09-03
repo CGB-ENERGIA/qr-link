@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
-import { ExternalLink, QrCode, X, Copy, Check, Trash2 } from "lucide-react";
+import { useState, useRef } from "react";
+import { QRCodeSVG, QRCodeCanvas } from "qrcode.react";
+import { ExternalLink, QrCode, X, Copy, Check, Trash2, ImageDown, FileDown } from "lucide-react";
 import type { Tool } from "../types";
+import { downloadPNG, downloadPDF } from "../utils/downloadQR";
 
 interface ToolCardProps {
   tool: Tool;
@@ -11,11 +12,22 @@ interface ToolCardProps {
 export function ToolCard({ tool, onRemove }: ToolCardProps) {
   const [showQR, setShowQR] = useState(false);
   const [copied, setCopied] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const copyUrl = async () => {
     await navigator.clipboard.writeText(tool.url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handlePNG = () => {
+    const canvas = canvasRef.current;
+    if (canvas) downloadPNG(canvas, tool);
+  };
+
+  const handlePDF = () => {
+    const canvas = canvasRef.current;
+    if (canvas) downloadPDF(canvas, tool);
   };
 
   const accentColor = tool.color ?? "#6366f1";
@@ -81,6 +93,7 @@ export function ToolCard({ tool, onRemove }: ToolCardProps) {
                 <X size={20} />
               </button>
             </div>
+
             <div className="modal-qr">
               <div className="qr-wrapper" style={{ borderColor: accentColor }}>
                 <QRCodeSVG
@@ -94,17 +107,39 @@ export function ToolCard({ tool, onRemove }: ToolCardProps) {
               </div>
               <p className="qr-hint">Escaneie para acessar a ferramenta</p>
             </div>
-            <div className="modal-footer">
+
+            {/* Canvas oculto para exportação em alta resolução */}
+            <div style={{ position: "absolute", opacity: 0, pointerEvents: "none", left: -9999 }}>
+              <QRCodeCanvas
+                ref={canvasRef}
+                value={tool.url}
+                size={800}
+                fgColor="#0f172a"
+                bgColor="#ffffff"
+                level="H"
+                marginSize={2}
+              />
+            </div>
+
+            <div className="modal-footer modal-footer-downloads">
               <a
                 href={tool.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary"
-                style={{ background: accentColor, width: "100%", justifyContent: "center" }}
+                style={{ background: accentColor, flex: 1, justifyContent: "center" }}
               >
                 <ExternalLink size={15} />
-                Abrir no navegador
+                Abrir
               </a>
+              <button className="btn btn-secondary" onClick={handlePNG} title="Baixar PNG">
+                <ImageDown size={15} />
+                PNG
+              </button>
+              <button className="btn btn-secondary" onClick={handlePDF} title="Baixar PDF">
+                <FileDown size={15} />
+                PDF
+              </button>
             </div>
           </div>
         </div>

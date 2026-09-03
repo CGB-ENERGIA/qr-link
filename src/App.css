@@ -391,6 +391,12 @@ body {
 
 .modal-footer { padding: 0 20px 20px; }
 
+.modal-footer-downloads {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 /* ── Form ── */
 .form { padding: 20px; display: flex; flex-direction: column; gap: 14px; max-height: 70vh; overflow-y: auto; }
 
