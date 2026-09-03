@@ -2,9 +2,14 @@ import { useState, useMemo } from "react";
 import { Plus, Search, QrCode, Grid, List } from "lucide-react";
 import { ToolCard } from "./components/ToolCard";
 import { AddToolModal } from "./components/AddToolModal";
+import { SistemaPage } from "./pages/Sistema";
 import { builtinTools } from "./data/tools";
 import type { Tool } from "./types";
 import "./App.css";
+
+if (window.location.pathname === "/sistema") {
+  document.title = "Sistema · QR Link";
+}
 
 const STORAGE_KEY = "qr-link-extra-tools";
 
@@ -21,6 +26,10 @@ function saveExtraTools(tools: Tool[]) {
 }
 
 export default function App() {
+  if (window.location.pathname === "/sistema") {
+    return <SistemaPage />;
+  }
+
   const [extraTools, setExtraTools] = useState<Tool[]>(loadExtraTools);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Todas");

@@ -12,16 +12,6 @@ export const builtinTools: Tool[] = [
     builtin: true,
   },
   {
-    id: "builtin-qr-link",
-    name: "QR Link",
-    description: "Central de ferramentas e links com QR codes estáticos.",
-    url: "https://qr-link-sable.vercel.app/",
-    category: "Sistemas",
-    icon: "🔗",
-    color: "#6366f1",
-    builtin: true,
-  },
-  {
     id: "builtin-poc-web",
     name: "POC Web",
     description: "Prova de conceito web mobile para visualização de projetos.",
