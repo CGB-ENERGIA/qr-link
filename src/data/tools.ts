@@ -12,6 +12,16 @@ export const builtinTools: Tool[] = [
     builtin: true,
   },
   {
+    id: "builtin-pops",
+    name: "POPS",
+    description: "Sistema POPS.",
+    url: "https://pops-smoky.vercel.app/",
+    category: "Sistemas",
+    icon: "⚙️",
+    color: "#f97316",
+    builtin: true,
+  },
+  {
     id: "builtin-poc-web",
     name: "POC Web",
     description: "Prova de conceito web mobile para visualização de projetos.",
