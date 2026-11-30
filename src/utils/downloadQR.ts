@@ -31,9 +31,10 @@ export function downloadPDF(canvas: HTMLCanvasElement, tool: Tool) {
   pdf.setFillColor(r, g, b);
   pdf.circle(pageW / 2, 28, 12, "F");
 
-  // Emoji / letter
-  const label = tool.icon ?? tool.name[0];
-  pdf.setFontSize(label.length <= 2 ? 14 : 10);
+  // jsPDF doesn't support emoji — fall back to first letter of the name
+  const isEmoji = tool.icon ? /\p{Emoji_Presentation}/u.test(tool.icon) : false;
+  const label = (!isEmoji && tool.icon) ? tool.icon : tool.name[0].toUpperCase();
+  pdf.setFontSize(14);
   pdf.setTextColor(255, 255, 255);
   pdf.text(label, pageW / 2, 30.5, { align: "center", baseline: "middle" });
 
