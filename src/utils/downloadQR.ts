@@ -27,22 +27,42 @@ export function downloadPDF(canvas: HTMLCanvasElement, tool: Tool) {
   pdf.setFillColor(r, g, b);
   pdf.rect(0, 0, pageW, 1.5, "F");
 
-  // Icon circle
-  pdf.setFillColor(r, g, b);
-  pdf.circle(pageW / 2, 28, 12, "F");
+  // Icon: render emoji via canvas (jsPDF doesn't support Unicode emoji directly)
+  const iconDiameterMm = 24;
+  const iconX = pageW / 2 - iconDiameterMm / 2;
+  const iconY = 16;
 
-  // jsPDF doesn't support emoji — fall back to first letter of the name
-  const isEmoji = tool.icon ? /\p{Emoji_Presentation}/u.test(tool.icon) : false;
-  const label = (!isEmoji && tool.icon) ? tool.icon : tool.name[0].toUpperCase();
-  pdf.setFontSize(14);
-  pdf.setTextColor(255, 255, 255);
-  pdf.text(label, pageW / 2, 30.5, { align: "center", baseline: "middle" });
+  if (tool.icon && /\p{Emoji_Presentation}/u.test(tool.icon)) {
+    const emojiCanvas = document.createElement("canvas");
+    emojiCanvas.width = 128;
+    emojiCanvas.height = 128;
+    const ctx = emojiCanvas.getContext("2d")!;
+    // Colored circle background
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.beginPath();
+    ctx.arc(64, 64, 64, 0, Math.PI * 2);
+    ctx.fill();
+    // Emoji centered
+    ctx.font = "60px serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tool.icon, 64, 68);
+    pdf.addImage(emojiCanvas.toDataURL("image/png"), "PNG", iconX, iconY, iconDiameterMm, iconDiameterMm);
+  } else {
+    // Colored circle with letter fallback
+    pdf.setFillColor(r, g, b);
+    pdf.circle(pageW / 2, iconY + iconDiameterMm / 2, iconDiameterMm / 2, "F");
+    const label = tool.icon ?? tool.name[0].toUpperCase();
+    pdf.setFontSize(14);
+    pdf.setTextColor(255, 255, 255);
+    pdf.text(label, pageW / 2, iconY + iconDiameterMm / 2 + 1.5, { align: "center", baseline: "middle" });
+  }
 
-  // Tool name
+  // Tool name (below icon circle which ends at ~40mm)
   pdf.setFontSize(18);
   pdf.setFont("helvetica", "bold");
   pdf.setTextColor(241, 245, 249);
-  pdf.text(tool.name, pageW / 2, 48, { align: "center" });
+  pdf.text(tool.name, pageW / 2, 50, { align: "center" });
 
   // Category
   pdf.setFontSize(9);
@@ -50,17 +70,17 @@ export function downloadPDF(canvas: HTMLCanvasElement, tool: Tool) {
   const catW = pdf.getTextWidth(tool.category) + 8;
   pdf.setFillColor(r, g, b);
   pdf.setGState(new (pdf as any).GState({ opacity: 0.15 }));
-  pdf.roundedRect(pageW / 2 - catW / 2, 52, catW, 6, 1.5, 1.5, "F");
+  pdf.roundedRect(pageW / 2 - catW / 2, 54, catW, 6, 1.5, 1.5, "F");
   pdf.setGState(new (pdf as any).GState({ opacity: 1 }));
   pdf.setTextColor(r, g, b);
-  pdf.text(tool.category, pageW / 2, 55.8, { align: "center" });
+  pdf.text(tool.category, pageW / 2, 57.8, { align: "center" });
 
   // Description
   if (tool.description) {
     pdf.setFontSize(9.5);
     pdf.setTextColor(148, 163, 184);
     const lines = pdf.splitTextToSize(tool.description, pageW - 24) as string[];
-    pdf.text(lines, pageW / 2, 66, { align: "center" });
+    pdf.text(lines, pageW / 2, 68, { align: "center" });
   }
 
   // QR white card
